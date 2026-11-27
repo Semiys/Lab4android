@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Анкета предпринимателя</string>
+    <string name="label_name">ФИО</string>
+    <string name="label_business">Вид деятельности</string>
+    <string name="label_phone">Телефон</string>
+    <string name="label_employees">Количество сотрудников</string>
+    <string name="label_turnover">Годовой оборот, ₽</string>
+</resources>
