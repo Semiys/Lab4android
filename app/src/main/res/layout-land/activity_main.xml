@@ -43,21 +43,25 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPersonName"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:labelFor="@+id/businessInput"
-                    android:text="@string/label_business" />
+                    android:labelFor="@+id/organizationInput"
+                    android:text="@string/label_organization" />
 
                 <EditText
-                    android:id="@id/businessInput"
+                    android:id="@id/organizationInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textCapSentences"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -71,7 +75,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="phone"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false" />
             </LinearLayout>
 
             <LinearLayout
@@ -84,34 +90,37 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:labelFor="@+id/employeesInput"
-                    android:text="@string/label_employees" />
+                    android:labelFor="@+id/experienceInput"
+                    android:text="@string/label_experience" />
 
                 <EditText
-                    android:id="@id/employeesInput"
+                    android:id="@id/experienceInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="number"
                     android:digits="0123456789"
+                    android:inputType="number"
                     android:maxLength="9"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:labelFor="@+id/turnoverInput"
-                    android:text="@string/label_turnover" />
+                    android:labelFor="@+id/salaryInput"
+                    android:text="@string/label_salary" />
 
                 <EditText
-                    android:id="@id/turnoverInput"
+                    android:id="@id/salaryInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal"
                     android:digits="0123456789.,"
+                    android:inputType="numberDecimal"
                     android:maxLength="15"
-                    android:saveEnabled="false"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

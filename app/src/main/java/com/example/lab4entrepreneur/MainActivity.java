@@ -11,22 +11,21 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.math.BigDecimal;
-
 public class MainActivity extends AppCompatActivity {
-    private static final String PREFS_NAME = "entrepreneur";
+    private static final String PREFS_NAME = "accountant";
     private static final String NAME = "name";
-    private static final String BUSINESS = "business";
+    private static final String ORGANIZATION = "organization";
     private static final String PHONE = "phone";
-    private static final String EMPLOYEES = "employees";
-    private static final String TURNOVER = "turnover";
-    private static final String TURNOVER_TEXT = "turnover_text";
+    private static final String EXPERIENCE = "experience";
+    private static final String SALARY = "salary";
+    private static final String SALARY_TEXT = "salary_text";
+    private static final String SALARY_BITS = "salary_bits";
 
     private EditText nameInput;
-    private EditText businessInput;
+    private EditText organizationInput;
     private EditText phoneInput;
-    private EditText employeesInput;
-    private EditText turnoverInput;
+    private EditText experienceInput;
+    private EditText salaryInput;
     private SharedPreferences preferences;
 
     @Override
@@ -36,24 +35,33 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         nameInput = findViewById(R.id.nameInput);
-        businessInput = findViewById(R.id.businessInput);
+        organizationInput = findViewById(R.id.organizationInput);
         phoneInput = findViewById(R.id.phoneInput);
-        employeesInput = findViewById(R.id.employeesInput);
-        turnoverInput = findViewById(R.id.turnoverInput);
+        experienceInput = findViewById(R.id.experienceInput);
+        salaryInput = findViewById(R.id.salaryInput);
         preferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
 
         if (savedInstanceState == null) {
             nameInput.setText(preferences.getString(NAME, ""));
-            businessInput.setText(preferences.getString(BUSINESS, ""));
+            organizationInput.setText(preferences.getString(ORGANIZATION, ""));
             phoneInput.setText(preferences.getString(PHONE, ""));
-            int employees = preferences.getInt(EMPLOYEES, -1);
-            if (employees >= 0) {
-                employeesInput.setText(String.valueOf(employees));
+            int experience = preferences.getInt(EXPERIENCE, -1);
+            if (experience >= 0) {
+                experienceInput.setText(String.valueOf(experience));
             }
-            turnoverInput.setText(preferences.getString(TURNOVER, ""));
+            String salaryText = preferences.getString(SALARY, null);
+            if (salaryText == null) {
+                // Поддерживаем значения, сохранённые в предыдущей версии.
+                salaryText = preferences.getString(SALARY_TEXT, null);
+                if (salaryText == null && preferences.contains(SALARY_BITS)) {
+                    long bits = preferences.getLong(SALARY_BITS, 0L);
+                    salaryText = String.valueOf(Double.longBitsToDouble(bits));
+                }
+            }
+            salaryInput.setText(salaryText);
         }
 
-        // Системные панели и клавиатура не должны перекрывать форму.
+
         ScrollView form = findViewById(R.id.form);
         ViewCompat.setOnApplyWindowInsetsListener(form, (view, insets) -> {
             Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
@@ -67,16 +75,15 @@ public class MainActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
 
-        String text = turnoverInput.getText().toString();
+        String text = salaryInput.getText().toString();
         try {
-            double turnover = Double.parseDouble(text.replace(',', '.'));
-            outState.putDouble(TURNOVER, turnover);
-            if (!text.equals(formatTurnover(turnover))) {
-                outState.putString(TURNOVER_TEXT, text);
+            double salary = Double.parseDouble(text.replace(',', '.'));
+            outState.putDouble(SALARY, salary);
+            if (!text.equals(String.valueOf(salary))) {
+                outState.putString(SALARY_TEXT, text);
             }
         } catch (NumberFormatException e) {
-            // Сохраняем и незаконченный ввод, например одну запятую.
-            outState.putString(TURNOVER_TEXT, text);
+            outState.putString(SALARY_TEXT, text);
         }
     }
 
@@ -84,12 +91,12 @@ public class MainActivity extends AppCompatActivity {
     protected void onRestoreInstanceState(Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
 
-        if (savedInstanceState.containsKey(TURNOVER)) {
-            double turnover = savedInstanceState.getDouble(TURNOVER);
-            String text = savedInstanceState.getString(TURNOVER_TEXT, formatTurnover(turnover));
-            turnoverInput.setText(text);
+        if (savedInstanceState.containsKey(SALARY)) {
+            double salary = savedInstanceState.getDouble(SALARY);
+            String text = savedInstanceState.getString(SALARY_TEXT, String.valueOf(salary));
+            salaryInput.setText(text);
         } else {
-            turnoverInput.setText(savedInstanceState.getString(TURNOVER_TEXT, ""));
+            salaryInput.setText(savedInstanceState.getString(SALARY_TEXT, ""));
         }
     }
 
@@ -99,23 +106,18 @@ public class MainActivity extends AppCompatActivity {
 
         SharedPreferences.Editor editor = preferences.edit();
         editor.putString(NAME, nameInput.getText().toString());
-        editor.putString(BUSINESS, businessInput.getText().toString());
+        editor.putString(ORGANIZATION, organizationInput.getText().toString());
         editor.putString(PHONE, phoneInput.getText().toString());
 
-        String employeesText = employeesInput.getText().toString();
-        if (employeesText.isEmpty()) {
-            editor.remove(EMPLOYEES);
+        String experienceText = experienceInput.getText().toString();
+        if (experienceText.isEmpty()) {
+            editor.remove(EXPERIENCE);
         } else {
-            int employees = Integer.parseInt(employeesText);
-            editor.putInt(EMPLOYEES, employees);
+            int experience = Integer.parseInt(experienceText);
+            editor.putInt(EXPERIENCE, experience);
         }
 
-        // В SharedPreferences нет putDouble, поэтому здесь сохраняем введённый текст.
-        editor.putString(TURNOVER, turnoverInput.getText().toString());
+        editor.putFloat(SALARY, (float) Double.parseDouble(salaryInput.getText().toString()));
         editor.apply();
-    }
-
-    private String formatTurnover(double turnover) {
-        return BigDecimal.valueOf(turnover).stripTrailingZeros().toPlainString();
     }
 }
